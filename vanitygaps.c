@@ -17,6 +17,7 @@ static void deck(Monitor *m);
 static void dwindle(Monitor *m);
 static void fibonacci(Monitor *m, int s);
 static void grid(Monitor *m);
+static void monocle(Monitor *m);
 static void nrowgrid(Monitor *m);
 static void spiral(Monitor *m);
 static void tile(Monitor *m);
@@ -652,6 +653,27 @@ grid(Monitor *m)
 		cy = m->wy + oh + cr * (ch + ih) + MIN(cr, chrest);
 		resize(c, cx, cy, cw + (cc < cwrest ? 1 : 0) - 2*c->bw, ch + (cr < chrest ? 1 : 0) - 2*c->bw, False);
 	}
+}
+
+/*
+ * Monocle layout + gaps
+ */
+static void
+monocle(Monitor *m)
+{
+	unsigned int n = 0;
+	int oh, ov, ih, iv;
+	Client *c;
+
+	for (c = m->clients; c; c = c->next)
+		if (ISVISIBLE(c))
+			n++;
+	if (n > 0) /* override layout symbol */
+		snprintf(m->ltsymbol, sizeof m->ltsymbol, "[%d]", n);
+
+	getgaps(m, &oh, &ov, &ih, &iv, &n);
+	for (c = nexttiled(m->clients); c; c = nexttiled(c->next))
+		resize(c, m->wx + ov, m->wy + oh, m->ww - 2*ov - 2*c->bw, m->wh - 2*oh - 2*c->bw, 0);
 }
 
 /*
