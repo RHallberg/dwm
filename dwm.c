@@ -97,7 +97,7 @@ struct Client {
 	int basew, baseh, incw, inch, maxw, maxh, minw, minh, hintsvalid;
 	int bw, oldbw;
 	unsigned int tags;
-	int isfixed, isfloating, isurgent, neverfocus, oldstate, isfullscreen, isterminal, noswallow;
+	int isfixed, isfloating, isurgent, neverfocus, oldstate, isfullscreen, isterminal, noswallow, noborder, monoclenogaps;
 	pid_t pid;
 	Client *next;
 	Client *snext;
@@ -159,6 +159,8 @@ typedef struct {
 	int isfloating;
 	int isterminal;
 	int noswallow;
+	int noborder;
+	int monoclenogaps;
 	int monitor;
 } Rule;
 
@@ -370,6 +372,8 @@ applyrules(Client *c)
 		{
 			c->isterminal = r->isterminal;
 			c->noswallow  = r->noswallow;
+			c->noborder   = r->noborder;
+			c->monoclenogaps = r->monoclenogaps;
 			c->isfloating = r->isfloating;
 			c->tags |= r->tags;
 			for (m = mons; m && m->num != r->monitor; m = m->next);
@@ -784,7 +788,11 @@ createmon(void)
 
 		m->pertag->ltidxs[i][0] = m->lt[0];
 		m->pertag->ltidxs[i][1] = m->lt[1];
-		m->pertag->sellts[i] = m->sellt;
+    if(i == 2) {
+      m->pertag->sellts[i] = 1;
+    } else {
+      m->pertag->sellts[i] = m->sellt;
+    }
 
 		m->pertag->showbars[i] = m->showbar;
 	}
@@ -1269,7 +1277,7 @@ manage(Window w, XWindowAttributes *wa)
 		c->y = c->mon->wy + c->mon->wh - HEIGHT(c);
 	c->x = MAX(c->x, c->mon->wx);
 	c->y = MAX(c->y, c->mon->wy);
-	c->bw = borderpx;
+	c->bw = c->noborder ? 0 : borderpx;
 
 	wc.border_width = c->bw;
 	XConfigureWindow(dpy, w, CWBorderWidth, &wc);

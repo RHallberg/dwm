@@ -672,8 +672,12 @@ monocle(Monitor *m)
 		snprintf(m->ltsymbol, sizeof m->ltsymbol, "[%d]", n);
 
 	getgaps(m, &oh, &ov, &ih, &iv, &n);
-	for (c = nexttiled(m->clients); c; c = nexttiled(c->next))
-		resize(c, m->wx + ov, m->wy + oh, m->ww - 2*ov - 2*c->bw, m->wh - 2*oh - 2*c->bw, 0);
+	for (c = nexttiled(m->clients); c; c = nexttiled(c->next)) {
+		if (c->monoclenogaps)
+			resize(c, m->wx, m->wy, m->ww - 2 * c->bw, m->wh - 2 * c->bw, 0);
+		else
+			resize(c, m->wx + ov, m->wy + oh, m->ww - 2*ov - 2*c->bw, m->wh - 2*oh - 2*c->bw, 0);
+	}
 }
 
 /*
