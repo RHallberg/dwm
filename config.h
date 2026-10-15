@@ -34,6 +34,7 @@ static const char *const autostart[] = {
   "dwmblocks", NULL,
   "picom", NULL,
   "dunst", NULL,
+  "keepassxc", NULL,
 	NULL /* terminate */
 };
 
