@@ -15,17 +15,18 @@ static const int horizpadbar        = 2;        /* horizontal padding for status
 static const int vertpadbar         = 2;        /* vertical padding for statusbar */
 static const char *fonts[]          = {"Iosevka Fixed Medium:size=13", "Iosevka Nerd Font Mono:size=26" };
 static const char dmenufont[]       = "Iosevka Nerd Font Mono:size=14";
-static const char col_gray1[]       = "#6C6F85";
-static const char col_green[]       = "#40A02B";
-static const char col_gray3[]       = "#eeeeee";
-static const char col_gray4[]       = "#e6e9ef";
-static const char col_blue[]        = "#1E66F5";
-static const char col_orange[]      = "#fe640b";
-static const char col_text[]        = "#4c4f69";
-static const char *colors[][3]      = {
-	/*               fg         bg         border   */
-	[SchemeNorm] = { col_text, col_gray4, col_gray1 },
-	[SchemeSel]  = { col_blue, col_gray4, col_blue },
+static const char *colors[][2][3]   = {
+	/* light */
+	{
+		/*               fg         bg         border   */
+		[SchemeNorm] = { "#4c4f69", "#e6e9ef", "#6C6F85" },
+		[SchemeSel]  = { "#1E66F5", "#e6e9ef", "#1E66F5" },
+	},
+	/* dark */
+	{
+		[SchemeNorm] = { "#cdd6f4", "#1e1e2e", "#6c7086" },
+		[SchemeSel]  = { "#89b4fa", "#1e1e2e", "#89b4fa" },
+	},
 };
 
 static const char *const autostart[] = {
@@ -112,6 +113,8 @@ static Signal signals[] = {
 	{ 13,            setlayout,      {.v = &layouts[12]} },
 	{ 14,            setlayout,      {.v = &layouts[13]} },
 	{ 15,            quit,           {1} },
+	{ 16,            settheme,       {.ui = 0} }, /* light */
+	{ 17,            settheme,       {.ui = 1} }, /* dark */
 };
 /* key definitions */
 #define MODKEY Mod1Mask
@@ -201,6 +204,7 @@ static const Key keys[] = {
 	{ MODKEY|ControlMask,           XK_period, cyclelayout,    {.i = +1 } },
 	{ MODKEY,                       XK_Tab,    view,           {0} },
 	{ MODKEY|ShiftMask,             XK_c,      killclient,     {0} },
+	{ Mod4Mask|ShiftMask,           XK_d,      spawn,          SHCMD("darkmode") },
 	{ MODKEY,                       XK_t,      setlayout,      {.v = &layouts[0]} },
 	{ MODKEY,                       XK_m,      setlayout,      {.v = &layouts[1]} },
 	{ MODKEY,                       XK_f,      setlayout,      {.v = &layouts[2]} },

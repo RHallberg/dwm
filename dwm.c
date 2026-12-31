@@ -226,6 +226,7 @@ static void setfocus(Client *c);
 static void setfullscreen(Client *c, int fullscreen);
 static void setlayout(const Arg *arg);
 static void setmfact(const Arg *arg);
+static void settheme(const Arg *arg);
 static void setup(void);
 static void seturgent(Client *c, int urg);
 static void sighup(int unused);
@@ -296,7 +297,9 @@ static Atom wmatom[WMLast], netatom[NetLast];
 static int restart = 0;
 static int running = 1;
 static Cur *cursor[CurLast];
-static Clr **scheme;
+static Clr ***themes;
+static Clr **scheme; /* current theme */
+static unsigned int theme = 0;
 static Display *dpy;
 static Drw *drw;
 static Monitor *mons, *selmon;
@@ -604,7 +607,7 @@ cleanup(void)
 	Arg a = {.ui = ~0};
 	Layout foo = { "", NULL };
 	Monitor *m;
-	size_t i;
+	size_t i, j;
 
 	view(&a);
 	selmon->lt[selmon->sellt] = &foo;
@@ -616,9 +619,12 @@ cleanup(void)
 		cleanupmon(mons);
 	for (i = 0; i < CurLast; i++)
 		drw_cur_free(drw, cursor[i]);
-	for (i = 0; i < LENGTH(colors); i++)
-		drw_scm_free(drw, scheme[i], 3);
-	free(scheme);
+	for (i = 0; i < LENGTH(colors); i++) {
+		for (j = 0; j < LENGTH(colors[i]); j++)
+			drw_scm_free(drw, themes[i][j], 3);
+		free(themes[i]);
+	}
+	free(themes);
 	XDestroyWindow(dpy, wmcheckwin);
 	drw_free(drw);
 	XSync(dpy, False);
@@ -1754,9 +1760,24 @@ setmfact(const Arg *arg)
 }
 
 void
+settheme(const Arg *arg)
+{
+	Monitor *m;
+	Client *c;
+
+	theme = arg->ui % LENGTH(colors);
+	scheme = themes[theme];
+	for (m = mons; m; m = m->next)
+		for (c = m->clients; c; c = c->next)
+			XSetWindowBorder(dpy, c->win,
+				scheme[c == selmon->sel ? SchemeSel : SchemeNorm][ColBorder].pixel);
+	drawbars();
+}
+
+void
 setup(void)
 {
-	int i;
+	int i, j;
   pid_t pid;
 	XSetWindowAttributes wa;
 	Atom utf8string;
@@ -1820,9 +1841,13 @@ setup(void)
 	cursor[CurResize] = drw_cur_create(drw, XC_sizing);
 	cursor[CurMove] = drw_cur_create(drw, XC_fleur);
 	/* init appearance */
-	scheme = ecalloc(LENGTH(colors), sizeof(Clr *));
-	for (i = 0; i < LENGTH(colors); i++)
-		scheme[i] = drw_scm_create(drw, colors[i], 3);
+	themes = ecalloc(LENGTH(colors), sizeof(Clr **));
+	for (i = 0; i < LENGTH(colors); i++) {
+		themes[i] = ecalloc(LENGTH(colors[i]), sizeof(Clr *));
+		for (j = 0; j < LENGTH(colors[i]); j++)
+			themes[i][j] = drw_scm_create(drw, colors[i][j], 3);
+	}
+	scheme = themes[theme];
 	/* init bars */
 	updatebars();
 	updatestatus();
