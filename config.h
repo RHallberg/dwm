@@ -15,17 +15,19 @@ static const int horizpadbar        = 2;        /* horizontal padding for status
 static const int vertpadbar         = 2;        /* vertical padding for statusbar */
 static const char *fonts[]          = {"Iosevka Fixed Medium:size=13", "Iosevka Nerd Font Mono:size=26" };
 static const char dmenufont[]       = "Iosevka Nerd Font Mono:size=14";
-static const char *colors[][2][3]   = {
+static const char *colors[][3][3]   = {
 	/* light */
 	{
 		/*               fg         bg         border   */
 		[SchemeNorm] = { "#4c4f69", "#e6e9ef", "#6C6F85" },
 		[SchemeSel]  = { "#1E66F5", "#e6e9ef", "#1E66F5" },
+		[SchemeBarLine] = { "#4c4f69", "#e6e9ef", "#4c4f69" },
 	},
 	/* dark */
 	{
 		[SchemeNorm] = { "#cdd6f4", "#1e1e2e", "#6c7086" },
 		[SchemeSel]  = { "#89b4fa", "#1e1e2e", "#89b4fa" },
+		[SchemeBarLine] = { "#45475a", "#1e1e2e", "#45475a" },
 	},
 };
 
